@@ -37,7 +37,9 @@ class Stocker extends Thread {
                 takeBreakIfDue();
 
                 if (totalCarrying() == 0) {
-                    Map<String, Integer> load = this.selection_strategy.TakeFromStagingArea(this.staging_area);
+                    List<String> pickupOrder = this.selection_strategy.getPickupOrder(this.section_names);
+                    Map<String, Integer> load = this.staging_area.takeBoxesAtomically(pickupOrder, 10);
+                    simulation_clock.sleepTicks(1);
                     setCarrying(load);
                     logStockerLoad();
 

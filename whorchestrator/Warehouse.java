@@ -54,7 +54,7 @@ public class Warehouse {
         this.sections = new ArrayList<Section>();
         this.stockers = new ArrayList<Stocker>();
         this.pickers = new ArrayList<Picker>();
-        this.stocker_selection_strategy = new StockerRandomSelectionStrategy(this.section_names, 10);
+        this.stocker_selection_strategy = new StockerRandomSelectionStrategy();
         this.picker_selection_strategy = new PickerRandomSelectionStrategy();
         this.stocker_route_strategy = new StockerDescendingLoadRouteStrategy();
         ProcessConfig(configuration_path);
@@ -69,7 +69,7 @@ public class Warehouse {
             InitSections(json);
             InitStagingArea(json);
             InitDeliveryConfig(json);
-            this.stocker_selection_strategy = new StockerRandomSelectionStrategy(this.section_names, 10);
+//             this.stocker_selection_strategy = new StockerRandomSelectionStrategy(this.section_names, 10);
             InitStockers(json);
             InitDeliveryGenerator();
             InitPickers(json);
@@ -80,8 +80,8 @@ public class Warehouse {
     }
 
     private void InitStagingArea(JsonObject json) {
-        JsonObject _staging_area = (JsonObject) json.get("staging_area");
-        this.staging_area = new StagingArea( ((BigDecimal) _staging_area.get("starting_capacity")).intValueExact(), section_names);
+//         JsonObject _staging_area = (JsonObject) json.get("staging_area");
+        this.staging_area = new StagingArea(section_names);
     }
 
     private void InitSections(JsonObject json) {

@@ -11,7 +11,7 @@ public class StagingArea {
     private int max_capacity; // <- Need to handle for integer limits regardless of whether implementing max_capacity. Wait this is Java.
     private Map<String, Integer> stock = new HashMap<String, Integer>(); // TODO: HashMap is not thread safe, we need to account for this.
 
-    StagingArea(int starting_capacity, List<String> section_names) {
+    StagingArea(List<String> section_names) {
         this.current_boxes = 0; // TODO: Fix this so that the number of starting boxes is handled by the config, not hardcoded.
         for (String name : section_names) {
             stock.put(name, 0); // TODO: Add some math here, because we have a starting_capacity but we don't account for that when initing the box counts to 0.
@@ -91,15 +91,44 @@ public synchronized Map<String, Integer> TakeBoxes(int no_boxes) throws Interrup
         notifyAll();
     }
 
-    public synchronized int TakeFromSection(String section, int amount) {
-        int available = stock.getOrDefault(section, 0);
-        if (available == 0) {
-            return 0;
+//     public synchronized int TakeFromSection(String section, int amount) {
+//         int available = stock.getOrDefault(section, 0);
+//         if (available == 0) {
+//             return 0;
+//         }
+//
+//         int taken = Math.min(available, amount);
+//         stock.put(section, available - taken);
+//         current_boxes -= taken;
+//         return taken;
+//     }
+
+    public synchronized Map<String, Integer> takeBoxesAtomically(List<String> pickupOrder, int maxBoxes)
+            throws InterruptedException {
+        while (current_boxes == 0) {
+            wait();
         }
 
-        int taken = Math.min(available, amount);
-        stock.put(section, available - taken);
-        current_boxes -= taken;
+        Map<String, Integer> taken = new HashMap<>();
+        int remaining = maxBoxes;
+
+        for (String section : pickupOrder) {
+            if (remaining == 0) {
+                break;
+            }
+
+            int available = stock.getOrDefault(section, 0);
+            if (available <= 0) {
+                continue;
+            }
+
+            int amountTaken = Math.min(available, remaining);
+            stock.put(section, available - amountTaken);
+            taken.put(section, amountTaken);
+            current_boxes -= amountTaken;
+            remaining -= amountTaken;
+        }
+
         return taken;
     }
 }
